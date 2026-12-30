@@ -24,6 +24,22 @@ def extract_red_mask(image: np.ndarray) -> np.ndarray:
     return cv2.bitwise_or(mask1, mask2)
 
 
+def clean_mask(mask: np.ndarray) -> np.ndarray:
+    """
+    抽出した二値マスクのノイズ除去と領域の整形を行う。
+    小さなノイズの拡大を防ぐため、収縮→膨張（オープニング）を優先する。
+    """
+    # 1. 小さなノイズを除去する（収縮 → 膨張）
+    noise_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
+    opened = cv2.morphologyEx(mask, cv2.MORPH_OPEN, noise_kernel)
+
+    # 2. 文字の黒線などで途切れたマーカー領域を繋げる（膨張 → 収縮）
+    connect_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (11, 5))
+    closed = cv2.morphologyEx(opened, cv2.MORPH_CLOSE, connect_kernel)
+
+    return closed
+
+
 def detect_color_regions(
     image_path: str,
     target_color: str = "red",
@@ -54,14 +70,18 @@ def detect_color_regions(
     print(f"[OK] 画像を読み込みました: {image_path} (width={width}, height={height})")
 
     # HSV変換して赤色領域を抽出
-    mask = extract_red_mask(image)
-    white_pixels = int(cv2.countNonZero(mask))
-    print(f"[OK] 赤色抽出完了: 検出ピクセル数 = {white_pixels}")
+    raw_mask = extract_red_mask(image)
+    raw_pixels = int(cv2.countNonZero(raw_mask))
+
+    # ノイズ除去・領域の整形（収縮膨張→膨張収縮）
+    cleaned_mask = clean_mask(raw_mask)
+    cleaned_pixels = int(cv2.countNonZero(cleaned_mask))
+    print(f"[OK] 赤色抽出・整形完了: 整形前 = {raw_pixels}px -> 整形後 = {cleaned_pixels}px")
 
     # 確認用のマスク画像を保存（結果確認用）
     if debug_mask_path:
         os.makedirs(os.path.dirname(debug_mask_path) or ".", exist_ok=True)
-        cv2.imwrite(debug_mask_path, mask)
+        cv2.imwrite(debug_mask_path, cleaned_mask)
         print(f"[OK] 確認用マスク画像を保存しました: {debug_mask_path}")
 
     return []
@@ -71,7 +91,7 @@ if __name__ == "__main__":
     # 単体テスト
     detect_color_regions(
         "samples/sample_note.png",
-        debug_mask_path="samples/mask_check.png",
+        debug_mask_path="samples/mask_check_clean.png",
     )
     print("---")
     detect_color_regions("samples/sample_note.jpg")
