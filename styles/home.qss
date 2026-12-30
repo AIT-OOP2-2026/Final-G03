@@ -1,0 +1,87 @@
+/* 全体の文字色・文字サイズ */
+QWidget {
+    color: #17243c;
+    font-size: 14px;
+}
+
+/* トップ画面とノート一覧の背景色 */
+QWidget#home, QWidget#notes, QScrollArea {
+    background-color: #f4f7fb;
+}
+
+/* ヘッダー部分 */
+QFrame#header {
+    background-color: white;
+    border-bottom: 1px solid #dce3ef;
+}
+
+/* ノートのカード */
+QFrame#card {
+    background-color: white;
+    border: 1px solid #dce3ef;
+    border-radius: 12px;
+}
+
+/* ノートのタイトル */
+QLabel#noteTitle {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+/* サムネイルの表示領域 */
+QLabel#preview {
+    background-color: #edf2fa;
+    color: #536784;
+    border-radius: 8px;
+}
+
+/* ボタン・検索欄の共通デザイン */
+QPushButton, QLineEdit {
+    background-color: white;
+    border: 1px solid #ced7e5;
+    border-radius: 7px;
+    padding: 8px 11px;
+}
+
+/* 並び替え欄は標準の矢印と枠線を使用する */
+QComboBox {
+    font-size: 14px;
+    min-height: 32px;
+    min-width: 120px;
+}
+
+/* ボタンにマウスを重ねたとき */
+QPushButton:hover {
+    background-color: #eef4ff;
+}
+
+/* 新規ノート作成・開くボタン */
+QPushButton#primary {
+    background-color: #285bd7;
+    color: white;
+    border: none;
+}
+
+/* 主要ボタンにマウスを重ねたとき */
+QPushButton#primary:hover {
+    background-color: #1947b5;
+}
+
+/* 検索欄が選択されているとき */
+QLineEdit:focus {
+    border: 1px solid #285bd7;
+}
+
+/* フォルダは淡い黄色の背景と枠線でノートと区別する */
+QFrame#folderCard {
+    background-color: #fffdf5;
+    border: 1px solid #ead9a6;
+    border-radius: 12px;
+}
+
+/* フォルダアイコンをプレビュー領域に大きく表示する */
+QLabel#folderPreview {
+    background-color: #fff3cf;
+    border-radius: 8px;
+    font-size: 80px;
+}
