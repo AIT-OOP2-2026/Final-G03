@@ -1,7 +1,8 @@
+from pathlib import Path
 from PySide6.QtWidgets import (
     QWidget, QLabel, QPushButton,
-    QVBoxLayout, QHBoxLayout,
-    QLineEdit, QComboBox, QFrame
+    QVBoxLayout, QHBoxLayout, QGridLayout,
+    QLineEdit, QComboBox, QFrame, QScrollArea
 )
 from PySide6.QtCore import Qt
 
@@ -13,23 +14,57 @@ class HomeScreen(QWidget):
         # QWidgetの初期化
         super().__init__()
 
-        # ヘッダー、検索欄、ノート一覧を縦方向に配置する
+        # 画面全体のレイアウトを縦方向に設定する
         main_layout = QVBoxLayout(self)
+
+        # 画面の外側の余白と各レイアウト間の間隔を設定する
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(20)
+
+        # ウィンドウを小さくしすぎて表示が崩れることを防ぐ
+        self.setMinimumSize(600, 420)
+
+        # ==============================
+        # スタイルシートの読み込み
+        # ==============================
+
+        # スタイルシートからトップ画面を指定できるようにする
+        self.setObjectName("home")
+
+        # プロジェクトのルートフォルダを取得する
+        base_dir = Path(__file__).resolve().parent.parent
+
+        # トップ画面用のスタイルシートのパスを取得する
+        style_path = base_dir / "styles" / "home.qss"
+
+        # スタイルシートを読み込み、画面に適用する
+        with open(style_path, encoding="utf-8") as file:
+            self.setStyleSheet(file.read())
 
         # ==============================
         # ヘッダー部分
         # ==============================
 
+        # ヘッダー部分の背景色を設定するための枠を作成する
+        header_frame = QFrame()
+        header_frame.setObjectName("header")
+
         # アプリ名と操作ボタンを横方向に配置する
-        header = QHBoxLayout()
+        header = QHBoxLayout(header_frame)
+
+        # 内側の余白を左・上・右・下の順に設定する
+        header.setContentsMargins(24, 18, 24, 18)
 
         # アプリ名の表示
         title = QLabel("かくすとテスト")
         title.setStyleSheet("font-size: 26px; font-weight: bold;")
 
-        # 新規ノート作成・ファイル読み込み用のボタン
-        # ボタンを押した際の処理は今後実装する
+        # 新規ノート作成ボタン
         new_button = QPushButton("＋ 新規ノート作成")
+        new_button.setObjectName("primary")
+
+        # 保存済みファイルを開くためのボタン
+        # 各ボタンを押した際の処理は今後実装する
         open_button = QPushButton("ファイルを開く")
 
         # アプリ名を左側、操作ボタンを右側に配置する
@@ -39,7 +74,7 @@ class HomeScreen(QWidget):
         header.addWidget(open_button)
 
         # ヘッダーを画面全体のレイアウトに追加する
-        main_layout.addLayout(header)
+        main_layout.addWidget(header_frame)
 
         # ==============================
         # 検索・並び替え部分
@@ -47,11 +82,12 @@ class HomeScreen(QWidget):
 
         # ノート件数、並び替え、検索欄を横方向に配置する
         toolbar = QHBoxLayout()
+        toolbar.setContentsMargins(24, 0, 24, 0)
 
         # 登録されているノートの件数を表示する
         # 現時点では表示確認用に3件で固定している
-        note_count = QLabel("すべてのノート（3件）")
-        note_count.setStyleSheet("font-size: 20px; font-weight: bold;")
+        note_count = QLabel("<b>すべてのノート</b>（3件）")
+        note_count.setStyleSheet("font-size: 20px;")
 
         # ノートの表示順を選択するためのプルダウン
         sort_box = QComboBox()
@@ -71,11 +107,42 @@ class HomeScreen(QWidget):
         main_layout.addLayout(toolbar)
 
         # ==============================
+        # スクロール領域の作成
+        # ==============================
+
+        # ノートが増えた場合に一覧部分だけをスクロールできるようにする
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+
+        # スクロール領域の中にノートを配置するための土台を作成する
+        content = QWidget()
+        content.setObjectName("notes")
+
+        scroll.setWidget(content)
+        main_layout.addWidget(scroll)
+
+        # ==============================
         # ノート一覧部分
         # ==============================
 
-        # 各ノートのカードを横方向に配置する
-        note_layout = QHBoxLayout()
+        # ノートを縦横の格子状に配置する
+        self.grid = QGridLayout(content)
+
+        # ノート一覧の外側の余白を設定する
+        self.grid.setContentsMargins(24, 0, 24, 24)
+
+        # カード同士の間隔を設定する
+        self.grid.setSpacing(18)
+
+        # カードを画面上部に寄せて配置する
+        self.grid.setAlignment(Qt.AlignmentFlag.AlignTop)
+
+        # ウィンドウサイズ変更時に再配置できるようにカードを保存する
+        self.cards = []
+
+        # 現在表示しているカードの列数
+        self.columns = 0
 
         # レイアウトの表示確認用の仮データ
         # 今後は保存済みのノートデータに置き換える
@@ -90,22 +157,39 @@ class HomeScreen(QWidget):
 
             # ノートごとの表示領域を枠で囲む
             card = QFrame()
-            card.setFrameShape(QFrame.Shape.StyledPanel)
+            card.setObjectName("card")
 
             # カード内の各項目を縦方向に配置する
             card_layout = QVBoxLayout(card)
 
+            # カード内の余白と各項目の間隔を設定する
+            card_layout.setContentsMargins(18, 18, 18, 18)
+            card_layout.setSpacing(12)
+
             # ノートのタイトルを表示する
-            card_layout.addWidget(QLabel(name))
+            note_title = QLabel(name)
+            note_title.setObjectName("noteTitle")
+
+            card_layout.addWidget(note_title)
+
+            # ------------------------------
+            # サムネイル部分
+            # ------------------------------
 
             # ノートのサムネイルを表示する領域
             # 現時点では画像の代わりに文字を表示している
             thumbnail = QLabel("画像プレビュー")
+            thumbnail.setObjectName("preview")
+
+            # 文字を中央に配置し、表示領域の高さを固定する
             thumbnail.setAlignment(Qt.AlignmentFlag.AlignCenter)
             thumbnail.setFixedHeight(180)
-            thumbnail.setStyleSheet("background-color: #eeeeee;")
 
             card_layout.addWidget(thumbnail)
+
+            # ------------------------------
+            # ノート情報部分
+            # ------------------------------
 
             # 最終更新日時と学習状況を表示する
             # 現時点では表示確認用の仮データを使用する
@@ -116,11 +200,16 @@ class HomeScreen(QWidget):
             # ノートごとの操作ボタン
             # ------------------------------
 
+            # 操作ボタンを横方向に配置する
             buttons = QHBoxLayout()
+
+            # ノートを開くボタン
+            open_note = QPushButton("開く")
+            open_note.setObjectName("primary")
 
             # 「開く」を左側、「編集」「削除」を右側に配置する
             # 各ボタンの処理は今後実装する
-            buttons.addWidget(QPushButton("開く"))
+            buttons.addWidget(open_note)
             buttons.addStretch()
             buttons.addWidget(QPushButton("編集"))
             buttons.addWidget(QPushButton("削除"))
@@ -128,14 +217,53 @@ class HomeScreen(QWidget):
             # 操作ボタンをカードの下部に追加する
             card_layout.addLayout(buttons)
 
-            # 作成したカードをノート一覧に追加する
-            note_layout.addWidget(card)
+            # 作成したカードをリストに追加する
+            self.cards.append(card)
 
-        # ノート一覧を画面全体のレイアウトに追加する
-        main_layout.addLayout(note_layout)
+    # ==============================
+    # ウィンドウサイズ変更時の処理
+    # ==============================
 
-        # 画面下部に余白を設け、各項目を上部に寄せる
-        main_layout.addStretch()
+    def resizeEvent(self, event):
+        """ウィンドウの幅に合わせてノートの配置を変更する"""
+
+        # QWidgetが持つサイズ変更時の処理を実行する
+        super().resizeEvent(event)
+
+        # ノート一覧の左右の余白を取得する
+        margins = self.grid.contentsMargins()
+
+        # 左右の余白を除いた表示可能な幅を取得する
+        width = self.width() - margins.left() - margins.right()
+
+        # カード1枚あたりに確保したい横幅
+        card_width = 320
+
+        # カード同士の間隔
+        spacing = self.grid.horizontalSpacing()
+
+        # カード間の余白を考慮して表示可能な列数を計算する
+        columns = (width + spacing) // (card_width + spacing)
+
+        # 表示列数を1〜3列に制限する
+        columns = max(1, min(3, columns))
+
+        # 列数に変更がない場合は再配置を行わない
+        if columns == self.columns:
+            return
+
+        # 現在の列数を更新する
+        self.columns = columns
+
+        # 各カードの表示位置を計算して再配置する
+        for index, card in enumerate(self.cards):
+
+            # カードの番号から行番号と列番号を求める
+            row = index // columns
+            column = index % columns
+
+            # 計算した位置にカードを配置する
+            self.grid.addWidget(card, row, column)
 
 
 # ==============================
