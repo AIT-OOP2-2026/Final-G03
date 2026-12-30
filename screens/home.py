@@ -63,42 +63,51 @@ class HomeScreen(QWidget):
         new_button = QPushButton("＋ 新規ノート作成")
         new_button.setObjectName("primary")
 
-        # 保存済みファイルを開くためのボタン
-        # 各ボタンを押した際の処理は今後実装する
-        open_button = QPushButton("ファイルを開く")
+        # フォルダ作成ボタン（作成処理は今後実装する）
+        folder_button = QPushButton("＋ フォルダ作成")
 
         # アプリ名を左側、操作ボタンを右側に配置する
         header.addWidget(title)
         header.addStretch()
         header.addWidget(new_button)
-        header.addWidget(open_button)
+        header.addWidget(folder_button)
 
         # ヘッダーを画面全体のレイアウトに追加する
         main_layout.addWidget(header_frame)
 
         # ==============================
+        # 表示確認用の仮データ
+        # ==============================
+
+        # フォルダ名と中にあるノートの件数
+        folders = [{"name": "物理", "count": 3}]
+
+        # ホーム直下のノート
+        notes = ["情報科学 講義資料", "数学Ⅱ 演習まとめ"]
+
+        # ==============================
         # 検索・並び替え部分
         # ==============================
 
-        # ノート件数、並び替え、検索欄を横方向に配置する
+        # 項目数、並び替え、検索欄を横方向に配置する
         toolbar = QHBoxLayout()
         toolbar.setContentsMargins(24, 0, 24, 0)
 
-        # 登録されているノートの件数を表示する
-        # 現時点では表示確認用に3件で固定している
-        note_count = QLabel("<b>すべてのノート</b>（3件）")
+        # ホーム直下のフォルダとノートを合わせて数える
+        total_count = len(folders) + len(notes)
+        note_count = QLabel(f"<b>ホーム</b>（{total_count}件）")
         note_count.setStyleSheet("font-size: 20px;")
 
         # ノートの表示順を選択するためのプルダウン
         sort_box = QComboBox()
         sort_box.addItems(["更新日時順", "名前順"])
 
-        # ノート名を入力して検索するための入力欄
+        # フォルダ名やノート名を入力して検索するための入力欄
         search_box = QLineEdit()
-        search_box.setPlaceholderText("ノートを検索...")
+        search_box.setPlaceholderText("フォルダ・ノートを検索...")
         search_box.setFixedWidth(200)
 
-        # ノート件数を左側、並び替えと検索欄を右側に配置する
+        # 項目数を左側、並び替えと検索欄を右側に配置する
         toolbar.addWidget(note_count)
         toolbar.addStretch()
         toolbar.addWidget(sort_box)
@@ -144,81 +153,94 @@ class HomeScreen(QWidget):
         # 現在表示しているカードの列数
         self.columns = 0
 
-        # レイアウトの表示確認用の仮データ
-        # 今後は保存済みのノートデータに置き換える
-        notes = [
-            "物理 第3回ノート",
-            "情報科学 講義資料",
-            "数学Ⅱ 演習まとめ"
-        ]
+        # フォルダを先に追加し、その後にホーム直下のノートを並べる
+        for folder in folders:
+            card = self.create_card(
+                folder["name"], is_folder=True, note_count=folder["count"]
+            )
+            self.cards.append(card)
 
-        # ノートの件数分、同じ構造のカードを作成する
         for name in notes:
+            self.cards.append(self.create_card(name))
 
-            # ノートごとの表示領域を枠で囲む
-            card = QFrame()
+    def create_card(self, name, is_folder=False, note_count=0):
+        """フォルダとノートで共通のカードを作成する"""
+
+        # 種類に応じてスタイルシートの背景色と枠線を切り替える
+        card = QFrame()
+        if is_folder:
+            card.setObjectName("folderCard")
+        else:
             card.setObjectName("card")
 
-            # カード内の各項目を縦方向に配置する
-            card_layout = QVBoxLayout(card)
+        # カード内の各項目を縦方向に配置する
+        card_layout = QVBoxLayout(card)
 
-            # カード内の余白と各項目の間隔を設定する
-            card_layout.setContentsMargins(18, 18, 18, 18)
-            card_layout.setSpacing(12)
+        # カード内の余白と各項目の間隔を設定する
+        card_layout.setContentsMargins(18, 18, 18, 18)
+        card_layout.setSpacing(12)
 
-            # ノートのタイトルを表示する
-            note_title = QLabel(name)
-            note_title.setObjectName("noteTitle")
+        # フォルダ名またはノート名を表示する
+        note_title = QLabel(name)
+        note_title.setObjectName("noteTitle")
 
-            card_layout.addWidget(note_title)
+        card_layout.addWidget(note_title)
 
-            # ------------------------------
-            # サムネイル部分
-            # ------------------------------
+        # ------------------------------
+        # サムネイル部分
+        # ------------------------------
 
-            # ノートのサムネイルを表示する領域
-            # 現時点では画像の代わりに文字を表示している
+        # フォルダはアイコン、ノートは画像の代わりに仮の文字を表示する
+        if is_folder:
+            thumbnail = QLabel("📁")
+            thumbnail.setObjectName("folderPreview")
+        else:
             thumbnail = QLabel("画像プレビュー")
             thumbnail.setObjectName("preview")
 
-            # 文字を中央に配置し、表示領域の高さを固定する
-            thumbnail.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            thumbnail.setFixedHeight(180)
+        # 文字を中央に配置し、表示領域の高さを固定する
+        thumbnail.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        thumbnail.setFixedHeight(180)
 
-            card_layout.addWidget(thumbnail)
+        card_layout.addWidget(thumbnail)
 
-            # ------------------------------
-            # ノート情報部分
-            # ------------------------------
+        # ------------------------------
+        # カード情報部分
+        # ------------------------------
 
-            # 最終更新日時と学習状況を表示する
-            # 現時点では表示確認用の仮データを使用する
-            card_layout.addWidget(QLabel("最終更新：2026/12/24"))
+        # 最終更新日時と学習状況を表示する
+        # 現時点では表示確認用の仮データを使用する
+        card_layout.addWidget(QLabel("最終更新：2026/12/24"))
+
+        # フォルダは中のノート数、ノートは学習状況を表示する
+        if is_folder:
+            card_layout.addWidget(QLabel(f"ノート数：{note_count}件"))
+        else:
             card_layout.addWidget(QLabel("問題数：10問　正答率：80%"))
 
-            # ------------------------------
-            # ノートごとの操作ボタン
-            # ------------------------------
+        # ------------------------------
+        # カードごとの操作ボタン
+        # ------------------------------
 
-            # 操作ボタンを横方向に配置する
-            buttons = QHBoxLayout()
+        # 操作ボタンを横方向に配置する
+        buttons = QHBoxLayout()
 
-            # ノートを開くボタン
-            open_note = QPushButton("開く")
-            open_note.setObjectName("primary")
+        # フォルダまたはノートを開くボタン
+        open_button = QPushButton("開く")
+        open_button.setObjectName("primary")
 
-            # 「開く」を左側、「編集」「削除」を右側に配置する
-            # 各ボタンの処理は今後実装する
-            buttons.addWidget(open_note)
-            buttons.addStretch()
-            buttons.addWidget(QPushButton("編集"))
-            buttons.addWidget(QPushButton("削除"))
+        # 「開く」を左側、「編集」「削除」を右側に配置する
+        # 各ボタンの処理は今後実装する
+        buttons.addWidget(open_button)
+        buttons.addStretch()
+        buttons.addWidget(QPushButton("編集"))
+        buttons.addWidget(QPushButton("削除"))
 
-            # 操作ボタンをカードの下部に追加する
-            card_layout.addLayout(buttons)
+        # 操作ボタンをカードの下部に追加する
+        card_layout.addLayout(buttons)
 
-            # 作成したカードをリストに追加する
-            self.cards.append(card)
+        # 呼び出し元で一覧に追加できるようにカードを返す
+        return card
 
     # ==============================
     # ウィンドウサイズ変更時の処理

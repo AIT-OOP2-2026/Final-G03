@@ -71,3 +71,17 @@ QPushButton#primary:hover {
 QLineEdit:focus {
     border: 1px solid #285bd7;
 }
+
+/* フォルダは淡い黄色の背景と枠線でノートと区別する */
+QFrame#folderCard {
+    background-color: #fffdf5;
+    border: 1px solid #ead9a6;
+    border-radius: 12px;
+}
+
+/* フォルダアイコンをプレビュー領域に大きく表示する */
+QLabel#folderPreview {
+    background-color: #fff3cf;
+    border-radius: 8px;
+    font-size: 80px;
+}
