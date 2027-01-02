@@ -1,0 +1,143 @@
+/* 画面全体の背景色と基本文字色 */
+#NoteView {
+    background-color: #f1f5f9;
+    color: #1e293b;
+}
+
+/* 上部・下部のツールバー枠 */
+#TopBar, #BottomBar {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+}
+
+/* 左右のサイドパネル（隠す設定 / レイヤー管理） */
+#SidePanel {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+/* 中央の画像表示エリア */
+#CanvasArea {
+    background-color: #e2e8f0;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+}
+
+/* パネルの見出し（隠す設定 / レイヤー管理） */
+#PanelTitle {
+    font-size: 14px;
+    font-weight: bold;
+    color: #0f172a;
+}
+
+/* ノート名入力欄（読み取り専用・無効化時も濃い文字色を維持） */
+#NoteNameEdit,
+#NoteNameEdit:read-only,
+#NoteNameEdit:disabled {
+    background-color: #f8fafc;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 8px;
+}
+
+/* ページ位置ラベル（例: 1 / 1） */
+#PageIndicator {
+    color: #334155;
+    padding: 0 4px;
+}
+
+/* 補助テキスト（マスク総数など） */
+#SubText {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* macOS等で無効化時に文字が白飛びする対策 */
+QLabel,
+QLabel:disabled,
+QCheckBox,
+QCheckBox:disabled,
+QComboBox,
+QComboBox:disabled {
+    color: #334155;
+}
+
+/* 感度調整スライダー（レール・進捗・つまみを明示） */
+QSlider::groove:horizontal {
+    height: 6px;
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+QSlider::sub-page:horizontal {
+    background: #4f6b8a;
+    border-radius: 3px;
+}
+
+QSlider::handle:horizontal {
+    width: 16px;
+    height: 16px;
+    margin: -5px 0;
+    background: #334155;
+    border-radius: 8px;
+}
+
+QSlider::handle:horizontal:disabled {
+    background: #94a3b8;
+}
+
+/* 通常のボタン（通常 / ホバー / 押下 / 無効） */
+QPushButton {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 5px 10px;
+    color: #1e293b;
+}
+
+QPushButton:hover:enabled {
+    background-color: #f8fafc;
+    border-color: #94a3b8;
+}
+
+QPushButton:pressed:enabled {
+    background-color: #e2e8f0;
+    border-color: #64748b;
+}
+
+QPushButton:disabled {
+    background-color: #f1f5f9;
+    color: #64748b;
+    border-color: #e2e8f0;
+}
+
+/* 強調ボタン（自動マスク実行・暗記設定） */
+#PrimaryButton {
+    background-color: #4f6b8a;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+}
+
+#PrimaryButton:hover:enabled {
+    background-color: #3f5873;
+}
+
+#PrimaryButton:pressed:enabled {
+    background-color: #2f445b;
+}
+
+#PrimaryButton:disabled {
+    background-color: #94a3b8;
+    color: #f8fafc;
+}
+
+/* 右パネルの仮レイヤー枠 */
+#LayerListBox {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
